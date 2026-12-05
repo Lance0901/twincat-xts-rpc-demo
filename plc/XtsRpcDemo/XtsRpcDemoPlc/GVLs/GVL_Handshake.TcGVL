@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Handshake" Id="{53692b6d-521e-4cc0-bac7-6c66c0121293}">
+    <Declaration><![CDATA[(*
+    傳統 GVL 交握區：上位 (C#) 用 ADS 依變數名讀寫，命令一次走一輪。
+    教學對照用，與 TcRPC 版 MAIN.fbXts.M_MoveTo 做同一件事。
+
+    一輪交握：
+    1. 上位寫 nMover、fPosition、fVelocity，最後寫 bExecute := TRUE
+    2. PLC 在 bExecute 上升沿呼叫 M_MoveTo，寫 bAccepted、sMsg，最後設 bReplyReady
+    3. 上位看到 bReplyReady 後讀 bAccepted、sMsg，再寫 bExecute := FALSE
+    4. PLC 看到 bExecute 為 FALSE 就清 bReplyReady，上位等它清掉才算結束
+
+    寫入者 (GLB-04)：命令區只由上位經 ADS 寫，回覆區只由 FB_GvlHandshake 寫。
+*)
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    // 命令區：上位寫，PLC 只讀
+    bExecute : BOOL;            // 上升沿觸發一次移動命令；讀完回覆後由上位寫回 FALSE
+    nMover : UINT;              // mover 編號，1..GVL_Param.cMoverCount
+    fPosition : LREAL;          // 目標環上位置 (mm)，0..GVL_Param.cTrackLengthMm
+    fVelocity : LREAL;          // 速度 (mm/s)，須 > 0
+
+    // 回覆區：FB_GvlHandshake 寫，上位只讀
+    bReplyReady : BOOL;         // TRUE = bAccepted、sMsg 已是這次命令的結果；bExecute 回 FALSE 後清除
+    bAccepted : BOOL;           // TRUE = PLC 接受移動命令 (不代表已到位)
+    sMsg : STRING;              // 接受或拒絕原因，與 M_MoveTo 的 sMsg 同一份文字
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

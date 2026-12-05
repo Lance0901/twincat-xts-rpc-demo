@@ -13,6 +13,7 @@ VAR
     refMover2 : REFERENCE TO FB_Mover;
     refMover3 : REFERENCE TO FB_Mover;
     refMover4 : REFERENCE TO FB_Mover;
+    fbGvlHandshake : FB_GvlHandshake;                                   // 傳統 GVL 交握 (GVL_Handshake)，教學對照用
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[fbXts(aMoverAxis := aAxis, stGroup := stCaGroup, aLoadAxis := aLoadAxis,
@@ -21,7 +22,9 @@ END_VAR]]></Declaration>
 refMover1 REF= fbXts.M_GetMover(1);
 refMover2 REF= fbXts.M_GetMover(2);
 refMover3 REF= fbXts.M_GetMover(3);
-refMover4 REF= fbXts.M_GetMover(4);]]></ST>
+refMover4 REF= fbXts.M_GetMover(4);
+// 傳統 GVL 交握：與 TcRPC 共用 fbXts.M_MoveTo
+fbGvlHandshake(fbXts := fbXts);]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>
