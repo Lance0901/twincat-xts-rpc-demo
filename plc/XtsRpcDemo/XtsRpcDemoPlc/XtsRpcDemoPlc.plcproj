@@ -48,10 +48,16 @@
     <Compile Include="GVLs\GVL_ErrorId.TcGVL">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="GVLs\GVL_Handshake.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="GVLs\GVL_Param.TcGVL">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\FB_CaGroup.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\FB_GvlHandshake.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\FB_Mover.TcPOU">

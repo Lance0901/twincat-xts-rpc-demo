@@ -5,6 +5,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- LegacyHandshake/ 是另一個獨立 console (傳統 GVL 交握對照)，不併進這個專案 -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);LegacyHandshake/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

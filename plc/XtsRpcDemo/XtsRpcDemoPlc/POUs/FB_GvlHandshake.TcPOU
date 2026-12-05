@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_GvlHandshake" Id="{849c8017-6c6d-4dec-ab1e-9160360f8b5b}" SpecialFunc="None">
+    <Declaration><![CDATA[(*
+    GVL_Handshake 的 PLC 端：把傳統變數交握轉成 FB_XTS_Control.M_MoveTo 呼叫。
+    移動檢查 (ready、Manual、mover 範圍) 全在 M_MoveTo 裡，這裡不另寫一份。
+
+    bExecute 上升沿：呼叫 M_MoveTo，結果寫進 bAccepted、sMsg，最後設 bReplyReady。
+    bExecute 為 FALSE：清 bReplyReady，等下一次上升沿。
+
+    M_MoveTo 在同一個 cycle 就回覆，所以 bReplyReady 只表示「命令已判定」；
+    mover 是否到位要另外看 mover 狀態。
+
+    前置條件：MAIN 每 cycle 呼叫一次，放在 fbXts 之後。
+*)
+FUNCTION_BLOCK FB_GvlHandshake
+VAR_IN_OUT
+    fbXts : FB_XTS_Control;     // 整線總控；移動命令只走它的 M_MoveTo
+END_VAR
+VAR
+    fbExecuteTrig : R_TRIG;     // GVL_Handshake.bExecute 上升沿
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// R_TRIG 每 cycle 無條件呼叫 (TIM-02)
+fbExecuteTrig(CLK := GVL_Handshake.bExecute);
+
+IF fbExecuteTrig.Q THEN
+    GVL_Handshake.bAccepted := fbXts.M_MoveTo(nMover := GVL_Handshake.nMover,
+        fPosition := GVL_Handshake.fPosition, fVelocity := GVL_Handshake.fVelocity,
+        sMsg => GVL_Handshake.sMsg);
+    // 結果寫完才設 bReplyReady：上位看到它時 bAccepted、sMsg 一定是這次的
+    GVL_Handshake.bReplyReady := TRUE;
+ELSIF NOT GVL_Handshake.bExecute THEN
+    GVL_Handshake.bReplyReady := FALSE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
